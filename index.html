@@ -203,7 +203,7 @@
   .doc-item-top .info strong{font-size:14px;}
   .doc-item-top .info .lim{display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
   .doc-item.done{border-color:var(--ok); background:#f4faf6;}
-  .doc-item.done .doc-item-top .info strong::after{content:" ✓"; color:var(--ok);}
+  .doc-item.done .doc-item-top .info strong::after{content:" âœ“"; color:var(--ok);}
   .file-input-wrap{display:flex; align-items:center; gap:10px;}
   .file-input-wrap input[type=file]{display:none;}
   .filelabel-btn{
@@ -335,7 +335,7 @@
     .checklist input, .row-check input{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
     .yesno button{border:1px solid #999; color:#000;}
     .yesno button.selected{background:#eee !important; color:#000 !important; border-color:#000; font-weight:700;}
-    .yesno button.selected::after{content:" ✓";}
+    .yesno button.selected::after{content:" âœ“";}
     a[href]::after{content:"";}
   }
 </style>
@@ -365,9 +365,19 @@
 </nav>
 
 <main>
+  <div id="completedScreen" class="card" style="display:none; text-align:center; padding:60px 30px; max-width:560px; margin:0 auto;">
+    <div style="font-size:44px; margin-bottom:6px;">âœ…</div>
+    <h2 style="margin-bottom:10px;">Application submitted</h2>
+    <p style="color:var(--ink-soft); font-size:14.5px; line-height:1.6;">
+      Thanks â€” your application (<strong id="completedStudentId"></strong>) has been submitted successfully.
+      A member of our team will be in touch. You can keep the update link from earlier if you need to come back and check anything.
+    </p>
+    <button type="button" class="btn btn-ghost" id="reopenFormBtn" style="margin-top:18px;">Need to change something? Reopen the form</button>
+  </div>
+
   <form id="appForm" novalidate>
 
-    <!-- Shared suggestion lists — every field using these still accepts freely typed manual entries -->
+    <!-- Shared suggestion lists â€” every field using these still accepts freely typed manual entries -->
     <datalist id="countryList">
       <option value="United Kingdom"><option value="United States"><option value="Canada">
       <option value="Australia"><option value="Ireland"><option value="Kyrgyzstan">
@@ -437,13 +447,13 @@
             <label>Mobile number<span class="req">*</span></label>
             <div class="phone-row">
               <select name="mobileCode" id="mobileCodeSelect">
-                <option value="+44" selected>🇬🇧 +44</option>
-                <option value="+1">🇺🇸 +1</option>
-                <option value="+996">🇰🇬 +996</option>
-                <option value="+91">🇮🇳 +91</option>
-                <option value="+92">🇵🇰 +92</option>
-                <option value="+93">🇦🇫 +93</option>
-                <option value="+234">🇳🇬 +234</option>
+                <option value="+44" selected>ðŸ‡¬ðŸ‡§ +44</option>
+                <option value="+1">ðŸ‡ºðŸ‡¸ +1</option>
+                <option value="+996">ðŸ‡°ðŸ‡¬ +996</option>
+                <option value="+91">ðŸ‡®ðŸ‡³ +91</option>
+                <option value="+92">ðŸ‡µðŸ‡° +92</option>
+                <option value="+93">ðŸ‡¦ðŸ‡« +93</option>
+                <option value="+234">ðŸ‡³ðŸ‡¬ +234</option>
                 <option value="__other">Other (enter manually)</option>
               </select>
               <input type="text" name="mobileCodeOther" placeholder="+xx" style="display:none; width:70px; flex:none;">
@@ -602,10 +612,10 @@
             <label>Mobile number<span class="req">*</span></label>
             <div class="phone-row">
               <select name="emCode" id="emCodeSelect">
-                <option value="+93" selected>🇦🇫 +93</option>
-                <option value="+44">🇬🇧 +44</option>
-                <option value="+996">🇰🇬 +996</option>
-                <option value="+91">🇮🇳 +91</option>
+                <option value="+93" selected>ðŸ‡¦ðŸ‡« +93</option>
+                <option value="+44">ðŸ‡¬ðŸ‡§ +44</option>
+                <option value="+996">ðŸ‡°ðŸ‡¬ +996</option>
+                <option value="+91">ðŸ‡®ðŸ‡³ +91</option>
                 <option value="__other">Other (enter manually)</option>
               </select>
               <input type="text" name="emCodeOther" placeholder="+xx" style="display:none; width:70px; flex:none;">
@@ -827,9 +837,9 @@
             <label>Mobile number<span class="req">*</span></label>
             <div class="phone-row">
               <select name="refCode" id="refCodeSelect">
-                <option value="+44" selected>🇬🇧 +44</option>
-                <option value="+1">🇺🇸 +1</option>
-                <option value="+996">🇰🇬 +996</option>
+                <option value="+44" selected>ðŸ‡¬ðŸ‡§ +44</option>
+                <option value="+1">ðŸ‡ºðŸ‡¸ +1</option>
+                <option value="+996">ðŸ‡°ðŸ‡¬ +996</option>
                 <option value="__other">Other (enter manually)</option>
               </select>
               <input type="text" name="refCodeOther" placeholder="+xx" style="display:none; width:70px; flex:none;">
@@ -883,9 +893,9 @@
             <div class="field">
               <label>Country code</label>
               <select name="workCode">
-                <option value="+44" selected>🇬🇧 +44</option>
-                <option value="+1">🇺🇸 +1</option>
-                <option value="+996">🇰🇬 +996</option>
+                <option value="+44" selected>ðŸ‡¬ðŸ‡§ +44</option>
+                <option value="+1">ðŸ‡ºðŸ‡¸ +1</option>
+                <option value="+996">ðŸ‡°ðŸ‡¬ +996</option>
               </select>
             </div>
             <div class="field">
@@ -997,15 +1007,15 @@
               <label><input type="checkbox" value="2028"> 2028</label>
             </div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="allFiltersBtn">⚙ All filters</button>
-          <button type="button" class="btn btn-primary btn-sm" id="csSearchBtn">🔍</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="allFiltersBtn">âš™ All filters</button>
+          <button type="button" class="btn btn-primary btn-sm" id="csSearchBtn">ðŸ”</button>
         </div>
 
         <div class="cs-chips" id="csChips"></div>
 
         <div id="csResults" class="cs-results">
           <div class="cs-empty">
-            <div class="cs-empty-icon">🔍📄</div>
+            <div class="cs-empty-icon">ðŸ”ðŸ“„</div>
             <p>Please apply the filters to obtain the desired results in the course search feature</p>
           </div>
         </div>
@@ -1013,8 +1023,8 @@
     </section>
 
     <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:10px;">
-      <button type="button" class="btn btn-ghost" id="prevTabBtn">← Back</button>
-      <button type="button" class="btn btn-primary" id="nextTabBtn">Continue to next section →</button>
+      <button type="button" class="btn btn-ghost" id="prevTabBtn">â† Back</button>
+      <button type="button" class="btn btn-primary" id="nextTabBtn">Continue to next section â†’</button>
       <button type="submit" class="btn btn-primary" id="submitBtn" style="display:none;">Submit application</button>
     </div>
   </form>
@@ -1026,17 +1036,17 @@
     <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
   </div>
   <div style="display:flex; gap:10px;">
-    <button type="button" class="btn btn-ghost" id="printBtn">🖨 Print / Save as PDF</button>
+    <button type="button" class="btn btn-ghost" id="printBtn">ðŸ–¨ Print / Save as PDF</button>
     <button type="button" class="btn btn-ghost" id="getLinkBtn">Get update link</button>
   </div>
 </footer>
 
-<div id="saveBanner">✓ <span id="saveBannerText">Saved successfully</span></div>
+<div id="saveBanner">âœ“ <span id="saveBannerText">Saved successfully</span></div>
 
 <div id="linkModal">
   <div class="modal-box">
     <h3 id="modalTitle">Application saved</h3>
-    <p id="modalDesc">Bookmark or copy the link below — it carries the full application with it, so it will let you or the student return and continue exactly where you left off, on any device or browser.</p>
+    <p id="modalDesc">Bookmark or copy the link below â€” it carries the full application with it, so it will let you or the student return and continue exactly where you left off, on any device or browser.</p>
     <div class="link-box">
       <input type="text" id="updateLinkInput" readonly>
       <button type="button" class="btn btn-primary btn-sm" id="copyLinkBtn">Copy</button>
@@ -1057,6 +1067,24 @@
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5wcnpmd2hiZXVlZ2Flb2ZxdW5lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0OTEzOTQsImV4cCI6MjEwMTA2NzM5NH0.zPkNOvFrbE15gyWtki_tJC0Bd87HcnMty8sDA-SpU_Y";
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var shareToken = null;
+
+  function showCompletedScreen(){
+    document.getElementById("tabNav").style.display = "none";
+    document.querySelector(".formfoot").style.display = "none";
+    document.getElementById("appForm").style.display = "none";
+    document.getElementById("completedStudentId").textContent = state.studentCode || "";
+    document.getElementById("completedScreen").style.display = "block";
+  }
+  function showFormUI(){
+    document.getElementById("tabNav").style.display = "";
+    document.querySelector(".formfoot").style.display = "";
+    document.getElementById("appForm").style.display = "";
+    document.getElementById("completedScreen").style.display = "none";
+  }
+  document.getElementById("reopenFormBtn").addEventListener("click", function(){
+    state.submitted = false;
+    showFormUI();
+  });
 
   var form = document.getElementById("appForm");
   var tabs = ["personal","education","travel","referee","work","documents","courseSearch"];
@@ -1082,9 +1110,9 @@
     {key:"others", label:"Others", max:5},
     {key:"pgProvisional", label:"PG Provisional / Degree", max:2},
     {key:"portfolio", label:"Portfolio", max:10},
-    {key:"postAdmissionBRP", label:"Post Admission – BRP", max:2},
-    {key:"postAdmissionTT", label:"Post Admission – TT/Deposit receipt", max:2},
-    {key:"postAdmissionVisa", label:"Post Admission – Visa", max:2},
+    {key:"postAdmissionBRP", label:"Post Admission â€“ BRP", max:2},
+    {key:"postAdmissionTT", label:"Post Admission â€“ TT/Deposit receipt", max:2},
+    {key:"postAdmissionVisa", label:"Post Admission â€“ Visa", max:2},
     {key:"referenceLetter", label:"Reference letter", max:3},
     {key:"statementOfPurpose", label:"Statement of purpose", max:8},
     {key:"ugProvisional", label:"UG Provisional / Degree", max:2},
@@ -1108,7 +1136,7 @@
 
   // ---------- Supabase-backed persistence ----------
   // The application row lives in the `applications` table. The URL carries a
-  // short `?token=` (the row's share_token) instead of the whole application —
+  // short `?token=` (the row's share_token) instead of the whole application â€”
   // opening that link on any device fetches the row via a token-based RPC
   // (bypasses RLS by design), then "claims" it for whichever browser session
   // is currently viewing it so document uploads work under normal storage RLS.
@@ -1116,7 +1144,7 @@
     var res = await sb.auth.getSession();
     if(res.data && res.data.session) return res.data.session;
     var signIn = await sb.auth.signInAnonymously();
-    if(signIn.error){ showBanner("Could not start a session — check your connection", true); throw signIn.error; }
+    if(signIn.error){ showBanner("Could not start a session â€” check your connection", true); throw signIn.error; }
     return signIn.data.session;
   }
   function stateToPatch(){
@@ -1173,7 +1201,7 @@
   async function persist(){
     if(!shareToken) return;
     var res = await sb.rpc("update_application_by_token", { p_token: shareToken, p_patch: stateToPatch() });
-    if(res.error){ showBanner("Could not save — check your connection", true); return; }
+    if(res.error){ showBanner("Could not save â€” check your connection", true); return; }
     state.updatedAt = new Date().toISOString();
     document.getElementById("studentIdChip").textContent = "Student ID: " + (state.studentCode || "");
     updateProgress();
@@ -1352,7 +1380,7 @@
     }
     state.interests.forEach(function(item, idx){
       var tr = document.createElement("tr");
-      tr.innerHTML = "<td>"+esc(item.level)+"</td><td>"+esc(item.discipline)+"</td><td>"+esc(item.programme||"—")+"</td>"+
+      tr.innerHTML = "<td>"+esc(item.level)+"</td><td>"+esc(item.discipline)+"</td><td>"+esc(item.programme||"â€”")+"</td>"+
         "<td>"+esc(item.start)+"</td><td>"+esc(item.location)+"</td><td class='actions'></td>";
       var actionsTd = tr.querySelector(".actions");
       var delBtn = document.createElement("button");
@@ -1379,7 +1407,7 @@
       '<div class="doc-item-top">'+
         '<div class="info"><strong>'+doc.label+reqStar+'</strong><span class="lim">Maximum number of documents allowed is '+doc.max+'</span></div>'+
         '<div class="file-input-wrap">'+
-          '<label class="filelabel-btn" for="file-'+doc.key+'">⬆ Upload File</label>'+
+          '<label class="filelabel-btn" for="file-'+doc.key+'">â¬† Upload File</label>'+
           '<input type="file" id="file-'+doc.key+'" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">'+
         '</div>'+
       '</div>'+
@@ -1401,7 +1429,7 @@
       if(f.size > 5*1024*1024){ showBanner(f.name + " exceeds 5MB limit", true); continue; }
       var path = state.id + "/" + doc.key + "/" + Date.now() + "-" + f.name;
       var upRes = await sb.storage.from("documents").upload(path, f);
-      if(upRes.error){ showBanner("Upload failed for " + f.name + " — check your connection", true); continue; }
+      if(upRes.error){ showBanner("Upload failed for " + f.name + " â€” check your connection", true); continue; }
       var insRes = await sb.from("documents").insert({
         application_id: state.id, doc_key: doc.key, file_name: f.name, storage_path: path, size_bytes: f.size
       }).select().single();
@@ -1425,9 +1453,9 @@
     files.forEach(function(f, idx){
       var chip = document.createElement("span");
       chip.className = "chip";
-      chip.innerHTML = "📎 " + esc(f.name) + " ";
+      chip.innerHTML = "ðŸ“Ž " + esc(f.name) + " ";
       var rm = document.createElement("button");
-      rm.type="button"; rm.textContent="✕";
+      rm.type="button"; rm.textContent="âœ•";
       rm.addEventListener("click", async function(){
         var removed = files[idx];
         if(removed && removed.path) await sb.storage.from("documents").remove([removed.path]);
@@ -1504,7 +1532,7 @@
         chip.className = "cs-chip";
         chip.innerHTML = esc(v) + " ";
         var x = document.createElement("button");
-        x.type = "button"; x.textContent = "✕";
+        x.type = "button"; x.textContent = "âœ•";
         x.addEventListener("click", function(){
           var arr = state.courseSearch[key];
           arr.splice(arr.indexOf(v),1);
@@ -1536,7 +1564,7 @@
     persist();
   }
   function resetCsResults(){
-    csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">🔍📄</div>'+
+    csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">ðŸ”ðŸ“„</div>'+
       '<p>Please apply the filters to obtain the desired results in the course search feature</p></div>';
   }
   document.getElementById("csSearchBtn").addEventListener("click", function(){
@@ -1545,7 +1573,7 @@
       resetCsResults();
       return;
     }
-    csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">📭</div>'+
+    csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">ðŸ“­</div>'+
       '<p>No matching courses were found for the selected filters. Connect this search to a live course catalogue to see real results here.</p></div>';
     persist();
   });
@@ -1780,6 +1808,7 @@
     state.submitted = true;
     await persist();
     refreshSectionStatuses();
+    showCompletedScreen();
     openLinkModal();
     document.getElementById("modalTitle").textContent = "Application submitted";
     document.getElementById("modalDesc").textContent = "The application has been saved. Use the link below any time to return and continue editing.";
@@ -1796,11 +1825,11 @@
       catch(e){ loaded = false; }
     }
     if(!loaded){
-      if(token) showBanner("That link could not be read — starting a new application", true);
+      if(token) showBanner("That link could not be read â€” starting a new application", true);
       try{ await createNewApplication(); }
-      catch(e){ showBanner("Could not connect to Supabase — check your internet connection", true); }
+      catch(e){ showBanner("Could not connect to Supabase â€” check your internet connection", true); }
     } else {
-      showBanner("Application loaded — continue editing");
+      showBanner("Application loaded â€” continue editing");
     }
     fillFormFromState();
     document.getElementById("studentIdChip").textContent = "Student ID: " + (state.studentCode || "");
@@ -1809,7 +1838,8 @@
     fillCourseSearchFromState();
     refreshSectionStatuses();
     updateProgress();
-    showTab("personal");
+    if(state.submitted){ showCompletedScreen(); }
+    else{ showTab("personal"); }
   }
   init();
 

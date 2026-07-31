@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Student Applications</title>
+<style>
+  :root{
+    --maroon:#7a1128;
+    --maroon-dark:#5c0c1e;
+    --ink:#1c1c22;
+    --ink-soft:#5b5b66;
+    --line:#e4e1e6;
+    --bg:#f6f5f3;
+    --card:#ffffff;
+    --accent-gold:#c99a3b;
+    --ok:#1f7a4d;
+    --err:#c23b3b;
+    --radius:10px;
+    --shadow: 0 1px 2px rgba(28,28,34,.04), 0 8px 24px rgba(28,28,34,.06);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:inherit; -webkit-font-smoothing:antialiased;}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif; margin:0;}
+  header.topbar{
+    background:linear-gradient(180deg,var(--maroon),var(--maroon-dark));
+    color:#fff; padding:16px 28px; display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:10px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .mark{
+    width:34px;height:34px;border-radius:8px; background:var(--accent-gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif; font-weight:700; color:var(--maroon-dark); font-size:18px;
+  }
+  .brand .name{font-family:Georgia,serif; font-size:20px; letter-spacing:.3px;}
+  .top-actions{display:flex; align-items:center; gap:10px; font-size:13px;}
+  .top-actions button{
+    border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.12); color:#fff;
+    padding:7px 14px; border-radius:20px; font-size:12.5px; cursor:pointer;
+  }
+  .top-actions button:hover{background:rgba(255,255,255,.22);}
+
+  main{max-width:1100px; margin:28px auto 90px; padding:0 20px;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:26px 28px; margin-bottom:22px;
+  }
+
+  /* Login screen */
+  .login-box{max-width:420px; margin:80px auto;}
+  .login-box p{color:var(--ink-soft); font-size:14px; margin:8px 0 18px;}
+  input[type=email], input[type=text]{
+    border:1px solid var(--line); border-radius:7px; padding:10px 12px; font-size:14px;
+    font-family:inherit; width:100%; margin-bottom:12px;
+  }
+  input:focus{outline:none; border-color:var(--maroon); box-shadow:0 0 0 3px rgba(122,17,40,.12);}
+  .btn{border:none; border-radius:7px; padding:10px 18px; font-size:13.5px; font-weight:600; cursor:pointer;}
+  .btn-primary{background:var(--maroon); color:#fff;}
+  .btn-primary:hover{background:var(--maroon-dark);}
+  .btn-ghost{background:#fff; border:1px solid var(--line); color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--maroon); color:var(--maroon);}
+  .msg{font-size:13px; margin-top:10px; padding:10px 12px; border-radius:7px;}
+  .msg.ok{background:#eaf6f0; color:var(--ok);}
+  .msg.err{background:#fdf0f0; color:var(--err);}
+
+  /* List */
+  .toolbar{display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center; justify-content:space-between;}
+  .toolbar input{max-width:320px; margin:0;}
+  table.apps{width:100%; border-collapse:collapse; font-size:13.5px;}
+  table.apps th{
+    text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.4px;
+    color:var(--ink-soft); border-bottom:1px solid var(--line); padding:8px 10px;
+  }
+  table.apps td{padding:11px 10px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  table.apps tr:hover{background:#faf8f5; cursor:pointer;}
+  .badge{font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:12px;}
+  .badge.submitted{background:#eaf6f0; color:var(--ok);}
+  .badge.draft{background:#fbeeee; color:var(--err);}
+  .empty-note{text-align:center; color:var(--ink-soft); padding:30px; font-style:italic;}
+
+  /* Detail panel */
+  #detailOverlay{
+    display:none; position:fixed; inset:0; background:rgba(28,28,34,.45); z-index:50;
+    align-items:flex-start; justify-content:center; overflow:auto; padding:40px 16px;
+  }
+  #detailOverlay.show{display:flex;}
+  .detail-box{background:#fff; border-radius:var(--radius); max-width:760px; width:100%; padding:28px 30px; margin-bottom:40px;}
+  .detail-head{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;}
+  .detail-section{margin-top:18px;}
+  .detail-section h3{font-size:14px; color:var(--maroon-dark); border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:10px;}
+  .kv-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:13.5px;}
+  .kv-grid .k{color:var(--ink-soft); font-weight:600;}
+  .doc-chip{display:inline-flex; align-items:center; gap:6px; background:#faf8f5; border:1px solid var(--line); border-radius:16px; padding:5px 12px; font-size:12.5px; margin:0 6px 6px 0; cursor:pointer;}
+  .doc-chip:hover{border-color:var(--maroon); color:var(--maroon);}
+  .loading{color:var(--ink-soft); font-style:italic; padding:20px; text-align:center;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">S</div>
+    <div class="name">StudyIn — Admin</div>
+  </div>
+  <div class="top-actions" id="topActions" style="display:none;">
+    <span id="whoami"></span>
+    <button id="logoutBtn">Log out</button>
+  </div>
+</header>
+
+<main>
+  <div id="loginScreen" class="login-box">
+    <div class="card">
+      <h2>Staff sign-in</h2>
+      <p>Enter your work email — we'll send a one-time sign-in link. No password needed.</p>
+      <input type="email" id="loginEmail" placeholder="you@yourorg.com">
+      <button class="btn btn-primary" id="sendLinkBtn" style="width:100%;">Send sign-in link</button>
+      <div id="loginMsg"></div>
+    </div>
+  </div>
+
+  <div id="appScreen" style="display:none;">
+    <div class="card">
+      <div class="toolbar">
+        <h2>Applications</h2>
+        <input type="text" id="searchBox" placeholder="Search name, email, or student ID...">
+      </div>
+      <div id="listWrap"><div class="loading">Loading applications…</div></div>
+    </div>
+  </div>
+
+  <div id="notAdminScreen" class="card login-box" style="display:none;">
+    <h2>Not authorized</h2>
+    <p>You're signed in, but your account isn't on the admin list yet. Ask whoever manages the Supabase project to run:</p>
+    <p style="font-family:monospace; background:#faf8f5; padding:10px; border-radius:7px; font-size:12.5px;">insert into admins (user_id) values ('<span id="myUserId"></span>');</p>
+    <button class="btn btn-ghost" id="logoutBtn2">Log out</button>
+  </div>
+</main>
+
+<div id="detailOverlay">
+  <div class="detail-box" id="detailBox"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://nprzfwhbeuegaeofqune.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5wcnpmd2hiZXVlZ2Flb2ZxdW5lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0OTEzOTQsImV4cCI6MjEwMTA2NzM5NH0.zPkNOvFrbE15gyWtki_tJC0Bd87HcnMty8sDA-SpU_Y";
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  var allApps = [];
+
+  function esc(s){ var d=document.createElement("div"); d.textContent = s==null?"":s; return d.innerHTML; }
+
+  function showScreen(name){
+    document.getElementById("loginScreen").style.display = name==="login" ? "block" : "none";
+    document.getElementById("appScreen").style.display = name==="app" ? "block" : "none";
+    document.getElementById("notAdminScreen").style.display = name==="notadmin" ? "block" : "none";
+    document.getElementById("topActions").style.display = name==="login" ? "none" : "flex";
+  }
+
+  document.getElementById("sendLinkBtn").addEventListener("click", async function(){
+    var email = document.getElementById("loginEmail").value.trim();
+    var msg = document.getElementById("loginMsg");
+    if(!email){ msg.className="msg err"; msg.textContent="Enter your email first."; return; }
+    msg.className="msg"; msg.textContent="Sending…";
+    var res = await sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: window.location.href } });
+    if(res.error){ msg.className="msg err"; msg.textContent = res.error.message; return; }
+    msg.className="msg ok"; msg.textContent = "Check your email for a sign-in link.";
+  });
+
+  function bindLogout(id){
+    document.getElementById(id).addEventListener("click", async function(){
+      await sb.auth.signOut();
+      showScreen("login");
+    });
+  }
+  bindLogout("logoutBtn");
+  bindLogout("logoutBtn2");
+
+  async function checkAdminAndLoad(session){
+    document.getElementById("whoami").textContent = session.user.email || "Signed in";
+    document.getElementById("myUserId").textContent = session.user.id;
+    var res = await sb.from("applications").select("*").order("updated_at", { ascending:false });
+    if(res.error){
+      // RLS blocked the select entirely -> not an admin
+      showScreen("notadmin");
+      return;
+    }
+    allApps = res.data || [];
+    showScreen("app");
+    renderList(allApps);
+  }
+
+  function renderList(apps){
+    var wrap = document.getElementById("listWrap");
+    if(!apps.length){ wrap.innerHTML = '<div class="empty-note">No applications yet.</div>'; return; }
+    var rows = apps.map(function(a){
+      var p = a.personal || {};
+      var name = [p.firstName, p.familyName].filter(Boolean).join(" ") || "—";
+      var badge = a.submitted ? '<span class="badge submitted">Submitted</span>' : '<span class="badge draft">Draft</span>';
+      var updated = a.updated_at ? new Date(a.updated_at).toLocaleString() : "—";
+      return '<tr data-id="'+a.id+'">'+
+        '<td>'+esc(name)+'</td>'+
+        '<td>'+esc(p.email||"—")+'</td>'+
+        '<td>'+esc(a.student_code)+'</td>'+
+        '<td>'+badge+'</td>'+
+        '<td>'+esc(updated)+'</td>'+
+      '</tr>';
+    }).join("");
+    wrap.innerHTML =
+      '<table class="apps"><thead><tr><th>Name</th><th>Email</th><th>Student ID</th><th>Status</th><th>Last updated</th></tr></thead>'+
+      '<tbody>'+rows+'</tbody></table>';
+    wrap.querySelectorAll("tr[data-id]").forEach(function(tr){
+      tr.addEventListener("click", function(){ openDetail(tr.getAttribute("data-id")); });
+    });
+  }
+
+  document.getElementById("searchBox").addEventListener("input", function(){
+    var q = this.value.trim().toLowerCase();
+    if(!q){ renderList(allApps); return; }
+    var filtered = allApps.filter(function(a){
+      var p = a.personal || {};
+      var hay = [p.firstName, p.familyName, p.email, a.student_code].filter(Boolean).join(" ").toLowerCase();
+      return hay.indexOf(q) > -1;
+    });
+    renderList(filtered);
+  });
+
+  async function openDetail(id){
+    var app = allApps.find(function(a){ return a.id === id; });
+    if(!app) return;
+    var box = document.getElementById("detailBox");
+    box.innerHTML = '<div class="loading">Loading…</div>';
+    document.getElementById("detailOverlay").classList.add("show");
+
+    var docsRes = await sb.from("documents").select("*").eq("application_id", id);
+    var docs = docsRes.data || [];
+
+    var p = app.personal||{}, em = app.emergency||{}, d = app.destination||{}, ah = app.academic_history||{},
+        ref = app.referee||{}, w = app.work||{};
+
+    function kv(label, val){ return '<div class="k">'+label+'</div><div>'+esc(val||"—")+'</div>'; }
+    function docChip(doc){
+      return '<span class="doc-chip" data-path="'+esc(doc.storage_path)+'">📎 '+esc(doc.file_name)+'</span>';
+    }
+    var docsByKey = {};
+    docs.forEach(function(dd){ (docsByKey[dd.doc_key] = docsByKey[dd.doc_key]||[]).push(dd); });
+    var docsHtml = docs.length ? Object.keys(docsByKey).map(function(key){
+      return '<div style="margin-bottom:8px;"><strong style="font-size:12.5px;">'+esc(key)+':</strong><br>'+
+        docsByKey[key].map(docChip).join("")+'</div>';
+    }).join("") : '<span style="color:var(--ink-soft);">No documents uploaded</span>';
+
+    box.innerHTML =
+      '<div class="detail-head">'+
+        '<div><h2>'+esc([p.firstName,p.familyName].filter(Boolean).join(" ")||"Unnamed applicant")+'</h2>'+
+        '<div style="color:var(--ink-soft); font-size:13px;">'+esc(app.student_code)+' · '+(app.submitted?"Submitted":"Draft")+'</div></div>'+
+        '<button class="btn btn-ghost" id="closeDetailBtn">Close</button>'+
+      '</div>'+
+      '<div class="detail-section"><h3>Personal</h3><div class="kv-grid">'+
+        kv("Email", p.email)+kv("Mobile", (p.mobileCode||"")+" "+(p.mobileNumber||""))+
+        kv("Date of birth", p.dob)+kv("Gender", p.gender)+
+        kv("Nationality", p.nationality)+kv("Country of birth", p.countryOfBirth)+
+      '</div></div>'+
+      '<div class="detail-section"><h3>Emergency contact</h3><div class="kv-grid">'+
+        kv("Name", em.emName)+kv("Relationship", em.emRelationship)+
+        kv("Mobile", (em.emCode||"")+" "+(em.emMobile||""))+kv("Email", em.emEmail)+
+      '</div></div>'+
+      '<div class="detail-section"><h3>Destination & academic history</h3><div class="kv-grid">'+
+        kv("Destination country", d.destinationCountry)+kv("Institution", ah.ahInstitution)+
+        kv("Course", ah.ahCourse)+kv("Level", ah.ahLevel)+
+        kv("Start", ah.ahStart)+kv("End", ah.ahEnd)+
+      '</div></div>'+
+      '<div class="detail-section"><h3>Referee</h3><div class="kv-grid">'+
+        kv("Name", ref.refName)+kv("Position", ref.refPosition)+
+        kv("Institution", ref.refInstitution)+kv("Email", ref.refEmail)+
+      '</div></div>'+
+      '<div class="detail-section"><h3>Work</h3><div class="kv-grid">'+
+        (app.no_work_exp ? kv("Work experience","None declared") : kv("Job title", w.jobTitle)+kv("Organisation", w.orgName))+
+      '</div></div>'+
+      '<div class="detail-section"><h3>Documents</h3>'+docsHtml+'</div>';
+
+    box.querySelector("#closeDetailBtn").addEventListener("click", function(){
+      document.getElementById("detailOverlay").classList.remove("show");
+    });
+    box.querySelectorAll(".doc-chip").forEach(function(chip){
+      chip.addEventListener("click", async function(){
+        var path = chip.getAttribute("data-path");
+        var signed = await sb.storage.from("documents").createSignedUrl(path, 300);
+        if(signed.error || !signed.data){ alert("Could not open file."); return; }
+        window.open(signed.data.signedUrl, "_blank");
+      });
+    });
+  }
+  document.getElementById("detailOverlay").addEventListener("click", function(e){
+    if(e.target === this) this.classList.remove("show");
+  });
+
+  // ---------- init ----------
+  async function init(){
+    var res = await sb.auth.getSession();
+    if(res.data && res.data.session){
+      await checkAdminAndLoad(res.data.session);
+    } else {
+      showScreen("login");
+    }
+  }
+  sb.auth.onAuthStateChange(function(event, session){
+    if(event === "SIGNED_IN" && session){ checkAdminAndLoad(session); }
+    if(event === "SIGNED_OUT"){ showScreen("login"); }
+  });
+  init();
+})();
+</script>
+</body>
+</html>

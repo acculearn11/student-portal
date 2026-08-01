@@ -309,6 +309,7 @@
   /* ---------- Print / PDF export ---------- */
   .no-print{}
   @media print{
+    #printCoverPage{ display:block !important; page-break-after: always; }
     body{background:#fff;}
     header.topbar{background:#fff !important; color:var(--ink) !important; border-bottom:2px solid var(--maroon);}
     header.topbar .brand .mark{background:#fff; border:1px solid var(--maroon); color:var(--maroon-dark);}
@@ -343,6 +344,16 @@
 </head>
 <body>
 
+<div id="printCoverPage" style="display:none;">
+  <div style="text-align:center; padding-top:100px;">
+    <img id="printCoverPhoto" style="display:none; width:150px; height:150px; border-radius:50%; object-fit:cover; margin:0 auto 24px;">
+    <h1 id="printCoverName" style="font-family:Georgia,'Times New Roman',serif; font-size:26px; margin-bottom:6px;"></h1>
+    <p id="printCoverMeta" style="color:#555; font-size:13px;"></p>
+    <h2 style="margin-top:80px; font-family:Georgia,'Times New Roman',serif; font-size:18px; color:#7a1128;">Student Application</h2>
+  </div>
+</div>
+
+
 <header class="topbar">
   <div class="brand">
     <div class="mark">S</div>
@@ -365,6 +376,17 @@
 </nav>
 
 <main>
+  <div id="welcomeScreen" class="card" style="display:none; text-align:center; padding:60px 30px; max-width:600px; margin:0 auto;">
+    <div style="width:56px; height:56px; border-radius:50%; background:var(--maroon); color:#fff; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; margin:0 auto 16px;">S</div>
+    <h2 style="margin-bottom:10px;">Welcome to your StudyIn application</h2>
+    <p style="color:var(--ink-soft); font-size:14.5px; line-height:1.6;">
+      This form walks you through your personal details, education, travel history, referee, and work background,
+      plus a course search to help you find and choose your preferred course. You can save your progress and come back
+      any time using your personal update link, shown once you get started.
+    </p>
+    <button type="button" class="btn btn-primary" id="startAppBtn" style="margin-top:18px;">Start my application</button>
+  </div>
+
   <div id="completedScreen" class="card" style="display:none; text-align:center; padding:60px 30px; max-width:560px; margin:0 auto;">
     <div style="width:56px; height:56px; border-radius:50%; background:#1f7a4d; color:#fff; font-size:28px; font-weight:700; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;">OK</div>
     <h2 style="margin-bottom:10px;">Application submitted</h2>
@@ -425,6 +447,15 @@
           <span class="section-status" data-status="personal">Section is incomplete</span>
         </div>
         <div class="subtext">Basic details, passport information, and address.</div>
+
+        <div style="text-align:center; margin-bottom:20px;">
+          <div id="photoPreviewWrap" style="width:110px; height:110px; border-radius:50%; overflow:hidden; background:#f0eee9; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line);">
+            <img id="photoPreviewImg" style="display:none; width:100%; height:100%; object-fit:cover;">
+            <span id="photoPreviewPlaceholder" style="color:var(--ink-soft); font-size:11px;">No photo</span>
+          </div>
+          <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:4px;">Your photo (optional)</label>
+          <input type="file" accept="image/*" id="photoInput" class="no-print">
+        </div>
 
         <div class="grid">
           <div class="field">
@@ -961,6 +992,8 @@
               <label><input type="checkbox" value="Manchester"> Manchester</label>
               <label><input type="checkbox" value="Birmingham"> Birmingham</label>
               <label><input type="checkbox" value="Edinburgh"> Edinburgh</label>
+              <label><input type="checkbox" value="Leeds"> Leeds</label>
+              <label><input type="checkbox" value="Bristol"> Bristol</label>
             </div>
           </div>
           <div class="cs-filter" data-filter="level">
@@ -1005,6 +1038,11 @@
               <label><input type="checkbox" value="SOAS University of London"> SOAS University of London</label>
               <label><input type="checkbox" value="Birkbeck University of London"> Birkbeck University of London</label>
               <label><input type="checkbox" value="Royal Holloway (Uni of London)"> Royal Holloway (Uni of London)</label>
+              <label><input type="checkbox" value="University of Manchester"> University of Manchester</label>
+              <label><input type="checkbox" value="University of Edinburgh"> University of Edinburgh</label>
+              <label><input type="checkbox" value="University of Birmingham"> University of Birmingham</label>
+              <label><input type="checkbox" value="University of Leeds"> University of Leeds</label>
+              <label><input type="checkbox" value="University of Bristol"> University of Bristol</label>
             </div>
           </div>
           <div class="cs-filter" data-filter="intake">
@@ -1090,10 +1128,18 @@
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   var shareToken = null;
 
+  function showWelcomeScreen(){
+    document.getElementById("tabNav").style.display = "none";
+    document.querySelector(".formfoot").style.display = "none";
+    document.getElementById("appForm").style.display = "none";
+    document.getElementById("completedScreen").style.display = "none";
+    document.getElementById("welcomeScreen").style.display = "block";
+  }
   function showCompletedScreen(){
     document.getElementById("tabNav").style.display = "none";
     document.querySelector(".formfoot").style.display = "none";
     document.getElementById("appForm").style.display = "none";
+    document.getElementById("welcomeScreen").style.display = "none";
     document.getElementById("completedStudentId").textContent = state.studentCode || "";
     document.getElementById("completedScreen").style.display = "block";
   }
@@ -1102,10 +1148,15 @@
     document.querySelector(".formfoot").style.display = "";
     document.getElementById("appForm").style.display = "";
     document.getElementById("completedScreen").style.display = "none";
+    document.getElementById("welcomeScreen").style.display = "none";
   }
   document.getElementById("reopenFormBtn").addEventListener("click", function(){
     state.submitted = false;
     showFormUI();
+  });
+  document.getElementById("startAppBtn").addEventListener("click", function(){
+    showFormUI();
+    showTab("personal");
   });
 
   var form = document.getElementById("appForm");
@@ -1501,6 +1552,43 @@
     mandatoryDocList.concat(nonMandatoryDocList).forEach(renderDocFiles);
   }
 
+  // ---------- learner photo (stored like a document, but shown as a preview) ----------
+  var photoInput = document.getElementById("photoInput");
+  var photoPreviewImg = document.getElementById("photoPreviewImg");
+  var photoPreviewPlaceholder = document.getElementById("photoPreviewPlaceholder");
+  async function refreshPhotoPreview(){
+    var arr = state.documents["profilePhoto"] || [];
+    if(!arr.length){
+      photoPreviewImg.style.display = "none";
+      photoPreviewPlaceholder.style.display = "block";
+      return;
+    }
+    var signed = await sb.storage.from("documents").createSignedUrl(arr[0].path, 3600);
+    if(signed.data){
+      photoPreviewImg.src = signed.data.signedUrl;
+      photoPreviewImg.style.display = "block";
+      photoPreviewPlaceholder.style.display = "none";
+    }
+  }
+  photoInput.addEventListener("change", async function(){
+    if(!this.files.length) return;
+    var f = this.files[0];
+    var existing = state.documents["profilePhoto"] || [];
+    for(var i=0; i<existing.length; i++){
+      if(existing[i].path) await sb.storage.from("documents").remove([existing[i].path]);
+      if(existing[i].id) await sb.from("documents").delete().eq("id", existing[i].id);
+    }
+    var path = state.id + "/profilePhoto/" + Date.now() + "-" + f.name;
+    var upRes = await sb.storage.from("documents").upload(path, f);
+    if(upRes.error){ showBanner("Photo upload failed — check your connection", true); return; }
+    var insRes = await sb.from("documents").insert({
+      application_id: state.id, doc_key:"profilePhoto", file_name:f.name, storage_path:path, size_bytes:f.size
+    }).select().single();
+    if(insRes.error){ showBanner("Photo uploaded but could not save its record", true); return; }
+    state.documents["profilePhoto"] = [{ id:insRes.data.id, name:f.name, size:f.size, addedAt:insRes.data.uploaded_at, path:path }];
+    refreshPhotoPreview();
+  });
+
   // ---------- course search ----------
   var csFilterEls = document.querySelectorAll(".cs-filter");
   var csChipsEl = document.getElementById("csChips");
@@ -1517,6 +1605,9 @@
       var wasOpen = filterEl.classList.contains("open");
       csFilterEls.forEach(function(f){ f.classList.remove("open"); });
       if(!wasOpen) filterEl.classList.add("open");
+    });
+    filterEl.querySelector(".cs-dropdown").addEventListener("click", function(e){
+      e.stopPropagation();
     });
     filterEl.querySelectorAll('input[type=checkbox]').forEach(function(cb){
       cb.addEventListener("change", function(){
@@ -1632,16 +1723,26 @@
     { university:"Birkbeck University of London", discipline:"Evening Study",
       levels:{ Foundation:"Foundation in Higher Education", Undergraduate:"BSc Data Science", Postgraduate:"MSc Organizational Psychology", PhD:"PhD Applied Linguistics" } },
     { university:"Royal Holloway (Uni of London)", discipline:"InfoSec & Arts",
-      levels:{ Foundation:"International Foundation Programme", Undergraduate:"BSc Computer Science", Postgraduate:"MSc Information Security", PhD:"PhD Drama & Theatre" } }
+      levels:{ Foundation:"International Foundation Programme", Undergraduate:"BSc Computer Science", Postgraduate:"MSc Information Security", PhD:"PhD Drama & Theatre" } },
+    { university:"University of Manchester", discipline:"Comprehensive", location:"Manchester",
+      levels:{ Foundation:"University of Manchester Foundation Year", Undergraduate:"BSc Computer Science", Postgraduate:"MSc Advanced Manufacturing", PhD:"PhD Materials Science" } },
+    { university:"University of Edinburgh", discipline:"Humanities & Sciences", location:"Edinburgh",
+      levels:{ Foundation:"Edinburgh Compass Programme", Undergraduate:"MA English Literature", Postgraduate:"MSc Artificial Intelligence", PhD:"PhD Informatics" } },
+    { university:"University of Birmingham", discipline:"Business & Sciences", location:"Birmingham",
+      levels:{ Foundation:"International Foundation in Business", Undergraduate:"BSc Business Management", Postgraduate:"MSc International Business", PhD:"PhD Chemical Engineering" } },
+    { university:"University of Leeds", discipline:"Engineering & Law", location:"Leeds",
+      levels:{ Foundation:"International Foundation Year", Undergraduate:"LLB Law", Postgraduate:"MSc Data Science & Analytics", PhD:"PhD Civil Engineering" } },
+    { university:"University of Bristol", discipline:"Sciences & Engineering", location:"Bristol",
+      levels:{ Foundation:"Bristol Foundation Programme", Undergraduate:"BEng Aerospace Engineering", Postgraduate:"MSc Robotics", PhD:"PhD Physics" } }
   ];
   function matchCourses(filters){
-    // this dataset only covers London, UK institutions — filters for other
-    // countries/locations simply won't match anything here, by design
+    // this dataset only covers UK institutions — filters for other countries won't match, by design
     if(filters.country.length && filters.country.indexOf("United Kingdom") === -1) return [];
-    if(filters.location.length && filters.location.indexOf("London") === -1) return [];
     var levelKeys = filters.level.length ? filters.level : ["Foundation","Undergraduate","Postgraduate","PhD"];
     var results = [];
     courseDataset.forEach(function(row){
+      var rowLocation = row.location || "London"; // original London dataset rows have no location field
+      if(filters.location.length && filters.location.indexOf(rowLocation) === -1) return;
       if(filters.university.length && filters.university.indexOf(row.university) === -1) return;
       if(filters.subject.length){
         var hay = (row.discipline + " " + Object.values(row.levels).join(" ")).toLowerCase();
@@ -1865,8 +1966,23 @@
     await persist();
     openLinkModal();
   });
+  async function preparePrintCover(){
+    var p = state.personal || {};
+    document.getElementById("printCoverName").textContent = [p.firstName, p.familyName].filter(Boolean).join(" ") || "Student Application";
+    document.getElementById("printCoverMeta").textContent = (state.studentCode||"") + " — Acculearn Training Limited";
+    var img = document.getElementById("printCoverPhoto");
+    var arr = state.documents["profilePhoto"] || [];
+    if(arr.length && arr[0].path){
+      var signed = await sb.storage.from("documents").createSignedUrl(arr[0].path, 300);
+      if(signed.data){ img.src = signed.data.signedUrl; img.style.display = "inline-block"; }
+      else{ img.style.display = "none"; }
+    } else {
+      img.style.display = "none";
+    }
+  }
   document.getElementById("printBtn").addEventListener("click", async function(){
     await persist();
+    await preparePrintCover();
     window.print();
   });
   // Show every section (not just the active tab) while printing/exporting to PDF,
@@ -1934,6 +2050,7 @@
     }
     renderInterests();
     renderAllDocs();
+    refreshPhotoPreview();
     fillCourseSearchFromState();
     refreshSectionStatuses();
     updateProgress();
@@ -1957,13 +2074,14 @@
     var params = new URLSearchParams(window.location.search);
     var token = params.get("token") || params.get("d") || params.get("id");
     var loaded = false;
+    var isNew = false;
     if(token){
       try{ loaded = await loadFromToken(token); }
       catch(e){ loaded = false; }
     }
     if(!loaded){
       if(token) showBanner("That link could not be read — starting a new application", true);
-      try{ await createNewApplication(); }
+      try{ await createNewApplication(); isNew = true; }
       catch(e){ showBanner("Could not connect to Supabase — check your internet connection", true); }
     } else {
       showBanner("Application loaded — continue editing");
@@ -1972,10 +2090,12 @@
     document.getElementById("studentIdChip").textContent = "Student ID: " + (state.studentCode || "");
     renderInterests();
     renderAllDocs();
+    refreshPhotoPreview();
     fillCourseSearchFromState();
     refreshSectionStatuses();
     updateProgress();
-    if(state.submitted){ showCompletedScreen(); }
+    if(isNew){ showWelcomeScreen(); }
+    else if(state.submitted){ showCompletedScreen(); }
     else{ showTab("personal"); }
   }
   init();

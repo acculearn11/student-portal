@@ -304,6 +304,11 @@
     main{padding:0 12px;}
     .card{padding:18px 16px;}
     footer.formfoot{flex-direction:column; gap:14px; align-items:flex-start;}
+    .cs-match-grid{grid-template-columns:1fr !important;}
+    .cs-priority-row{flex-direction:column !important; gap:4px !important;}
+    .cs-filters{gap:6px;}
+    .cs-filter-btn{font-size:12.5px; padding:7px 10px;}
+    .cs-dropdown{min-width:200px; max-width:80vw;}
   }
 
   /* ---------- Print / PDF export ---------- */
@@ -521,7 +526,7 @@
           </div>
           <div class="field">
             <label>Name as it appears in passport</label>
-            <input type="text" name="passportName">
+            <input type="text" name="passportName" placeholder="Exactly as printed on your passport's photo page">
           </div>
 
           <div class="field">
@@ -843,6 +848,7 @@
           <h2>Referee details</h2>
           <span class="section-status" data-status="referee">Section is incomplete</span>
         </div>
+        <div class="subtext">This should be a teacher, tutor, employer, or another professional who can vouch for you — not a family member or friend.</div>
         <div class="grid">
           <div class="field">
             <label>Name<span class="req">*</span></label>
@@ -903,6 +909,7 @@
           <h2>Work details</h2>
           <span class="section-status" data-status="work">Section is incomplete</span>
         </div>
+        <div class="subtext">If you've never had a job, just tick "No work experience" below and skip the rest of this section.</div>
         <div class="row-check" style="margin-bottom:16px;">
           <input type="checkbox" id="noWorkExp" name="noWorkExp">
           <label for="noWorkExp" style="font-weight:400;">No work experience.</label>
@@ -973,6 +980,7 @@
           <h2>Course Search</h2>
         </div>
         <h3 style="font-size:15px; color:var(--maroon-dark); margin:6px 0 14px;">Eligibility</h3>
+        <p style="font-size:12px; color:var(--ink-soft); margin:-8px 0 12px;">Tap a filter to open it, tick as many options as you like, then press the search button.</p>
 
         <div class="cs-filters" id="csFilters">
           <div class="cs-filter" data-filter="country">
@@ -1759,14 +1767,32 @@
     return results;
   }
   function renderMatches(results){
-    csResultsEl.innerHTML = '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">' +
-      results.map(function(r){
+    csResultsEl.innerHTML = '<p style="font-size:12px; color:var(--ink-soft); margin-bottom:10px;">Found a course you like? Click Priority 1, 2, or 3 to add it to your choices below.</p>'+
+      '<div class="cs-match-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">' +
+      results.map(function(r, i){
         return '<div style="border:1px solid var(--line); border-radius:8px; padding:10px 12px;">'+
           '<div style="font-weight:700; color:var(--maroon-dark); font-size:13px;">'+esc(r.university)+'</div>'+
           '<div style="font-size:13px; margin-top:2px;">'+esc(r.course)+'</div>'+
           '<div style="font-size:11.5px; color:var(--ink-soft); margin-top:2px;">'+esc(r.level)+' · '+esc(r.discipline)+'</div>'+
+          '<div style="margin-top:8px; display:flex; gap:6px;">'+
+            [0,1,2].map(function(p){
+              return '<button type="button" class="btn btn-ghost btn-sm" data-assign-result="'+i+'" data-assign-priority="'+p+'" style="padding:4px 10px; font-size:11.5px;">Priority '+(p+1)+'</button>';
+            }).join('')+
+          '</div>'+
         '</div>';
       }).join('') + '</div>';
+    csResultsEl.querySelectorAll("[data-assign-result]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var r = results[+btn.getAttribute("data-assign-result")];
+        var pIdx = +btn.getAttribute("data-assign-priority");
+        if(!state.courseSearch.manualPriorities) state.courseSearch.manualPriorities = [];
+        while(state.courseSearch.manualPriorities.length < 3) state.courseSearch.manualPriorities.push({});
+        state.courseSearch.manualPriorities[pIdx] = { university:r.university, course:r.course, discipline:r.discipline };
+        renderPriorityFields();
+        persist();
+        showBanner("Added to Priority " + (pIdx+1));
+      });
+    });
   }
 
   function resetCsResults(){
@@ -1789,7 +1815,7 @@
     while(mp.length < 3) mp.push({});
     state.courseSearch.manualPriorities = mp;
     csPrioritiesEl.innerHTML = [0,1,2].map(function(i){
-      return '<div style="display:flex; gap:12px; margin-bottom:10px;">'+
+      return '<div class="cs-priority-row" style="display:flex; gap:12px; margin-bottom:10px;">'+
         '<div class="field" style="flex:1;"><label>Priority '+(i+1)+' - University</label>'+
         '<input type="text" data-p-idx="'+i+'" data-p-field="university" value="'+esc(mp[i].university||"")+'" placeholder="e.g. University of Westminster"></div>'+
         '<div class="field" style="flex:1;"><label>Priority '+(i+1)+' - Course</label>'+

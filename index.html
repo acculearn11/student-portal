@@ -984,11 +984,27 @@
           </div>
           <div class="cs-filter" data-filter="university">
             <button type="button" class="cs-filter-btn">University</button>
-            <div class="cs-dropdown">
+            <div class="cs-dropdown" style="max-height:260px; overflow-y:auto;">
+              <label><input type="checkbox" value="Imperial College London"> Imperial College London</label>
+              <label><input type="checkbox" value="University College London (UCL)"> University College London (UCL)</label>
+              <label><input type="checkbox" value="King's College London (KCL)"> King's College London (KCL)</label>
+              <label><input type="checkbox" value="London School of Economics (LSE)"> London School of Economics (LSE)</label>
+              <label><input type="checkbox" value="Queen Mary University of London"> Queen Mary University of London</label>
+              <label><input type="checkbox" value="City St George's (Uni of London)"> City St George's (Uni of London)</label>
+              <label><input type="checkbox" value="University of the Arts London (UAL)"> University of the Arts London (UAL)</label>
+              <label><input type="checkbox" value="Brunel University London"> Brunel University London</label>
+              <label><input type="checkbox" value="Goldsmiths University of London"> Goldsmiths University of London</label>
               <label><input type="checkbox" value="University of Westminster"> University of Westminster</label>
-              <label><input type="checkbox" value="Coventry University"> Coventry University</label>
-              <label><input type="checkbox" value="University of East London"> University of East London</label>
-              <label><input type="checkbox" value="Middlesex University"> Middlesex University</label>
+              <label><input type="checkbox" value="University of East London (UEL)"> University of East London (UEL)</label>
+              <label><input type="checkbox" value="London South Bank University (LSBU)"> London South Bank University (LSBU)</label>
+              <label><input type="checkbox" value="Middlesex University London"> Middlesex University London</label>
+              <label><input type="checkbox" value="University of Greenwich"> University of Greenwich</label>
+              <label><input type="checkbox" value="University of Roehampton"> University of Roehampton</label>
+              <label><input type="checkbox" value="Kingston University London"> Kingston University London</label>
+              <label><input type="checkbox" value="London Metropolitan University"> London Metropolitan University</label>
+              <label><input type="checkbox" value="SOAS University of London"> SOAS University of London</label>
+              <label><input type="checkbox" value="Birkbeck University of London"> Birkbeck University of London</label>
+              <label><input type="checkbox" value="Royal Holloway (Uni of London)"> Royal Holloway (Uni of London)</label>
             </div>
           </div>
           <div class="cs-filter" data-filter="intake">
@@ -1270,25 +1286,28 @@
     return ok;
   }
 
-  // ---------- save handlers ----------
+  // ---------- autosave (no manual "Save section" needed — data is kept when you switch tabs) ----------
+  function collectAndPersistSection(key, card){
+    validateRequired(card);
+    switch(key){
+      case "personal": collectSection("personal", personalFields); break;
+      case "emergency": collectSection("emergency", emergencyFields); break;
+      case "destination":
+        state.destination = { destinationCountry: form.querySelector('[name="destinationCountry"]').value };
+        break;
+      case "academicHistory": collectSection("academicHistory", academicHistoryFields); break;
+      case "referee": collectSection("referee", refereeFields); break;
+      case "work": collectSection("work", workFields); state.noWorkExp = form.querySelector('#noWorkExp').checked; break;
+    }
+    persist();
+    refreshSectionStatuses();
+  }
   document.querySelectorAll("[data-save]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var key = btn.getAttribute("data-save");
-      var card = btn.closest(".card");
-      validateRequired(card);
-      switch(key){
-        case "personal": collectSection("personal", personalFields); break;
-        case "emergency": collectSection("emergency", emergencyFields); break;
-        case "destination":
-          state.destination = { destinationCountry: form.querySelector('[name="destinationCountry"]').value };
-          break;
-        case "academicHistory": collectSection("academicHistory", academicHistoryFields); break;
-        case "referee": collectSection("referee", refereeFields); break;
-        case "work": collectSection("work", workFields); state.noWorkExp = form.querySelector('#noWorkExp').checked; break;
-      }
-      persist();
-      refreshSectionStatuses();
-      showBanner("Section saved");
+    var key = btn.getAttribute("data-save");
+    var card = btn.closest(".card");
+    btn.style.display = "none"; // saving is automatic now
+    card.querySelectorAll("input, select, textarea").forEach(function(el){
+      el.addEventListener("change", function(){ collectAndPersistSection(key, card); });
     });
   });
 
@@ -1570,18 +1589,94 @@
     }
     persist();
   }
+  // ---------- real course dataset (London universities — provided by admin) ----------
+  var courseDataset = [
+    { university:"Imperial College London", discipline:"STEM & Medicine",
+      levels:{ Foundation:"Integrated Foundation in Science", Undergraduate:"BEng Aeronautical Engineering", Postgraduate:"MSc Advanced Computing", PhD:"PhD Mechanical Engineering" } },
+    { university:"University College London (UCL)", discipline:"Comprehensive",
+      levels:{ Foundation:"UPCH Humanities Foundation", Undergraduate:"BSc Psychology", Postgraduate:"MSc Economics", PhD:"PhD Data Science & AI" } },
+    { university:"King's College London (KCL)", discipline:"Law & Health",
+      levels:{ Foundation:"King's International Foundation", Undergraduate:"LLB Law", Postgraduate:"MSc Global Health & Social Justice", PhD:"PhD Psychiatry & Neuroscience" } },
+    { university:"London School of Economics (LSE)", discipline:"Social Sciences",
+      levels:{ Foundation:"LSE International Foundation", Undergraduate:"BSc Economics", Postgraduate:"MSc Finance", PhD:"PhD Sociology" } },
+    { university:"Queen Mary University of London", discipline:"Sci & Humanities",
+      levels:{ Foundation:"International Foundation in Science", Undergraduate:"BSc Astrophysics", Postgraduate:"MSc Data Science", PhD:"PhD Materials Chemistry" } },
+    { university:"City St George's (Uni of London)", discipline:"Biz & Medicine",
+      levels:{ Foundation:"Foundation in Actuarial Science", Undergraduate:"BSc Business Management", Postgraduate:"MSc Speech & Language Therapy", PhD:"PhD Health Sciences" } },
+    { university:"University of the Arts London (UAL)", discipline:"Creative Arts",
+      levels:{ Foundation:"Foundation Diploma in Art & Design", Undergraduate:"BA Fashion Design", Postgraduate:"MA Fine Art", PhD:"PhD Visual Culture" } },
+    { university:"Brunel University London", discipline:"Tech & Design",
+      levels:{ Foundation:"Brunel Pathway Foundation", Undergraduate:"BSc Product Design", Postgraduate:"MSc Structural Engineering", PhD:"PhD Environmental Science" } },
+    { university:"Goldsmiths University of London", discipline:"Media & Culture",
+      levels:{ Foundation:"Integrated Foundation in Media", Undergraduate:"BA Media & Communications", Postgraduate:"MA Digital Media", PhD:"PhD Creative Writing" } },
+    { university:"University of Westminster", discipline:"Architecture",
+      levels:{ Foundation:"Foundation in Architecture", Undergraduate:"BA Architecture", Postgraduate:"MA Film and Television", PhD:"PhD Computer Science" } },
+    { university:"University of East London (UEL)", discipline:"Biz & Tech",
+      levels:{ Foundation:"Foundation in Cyber Security", Undergraduate:"BSc Cyber Security", Postgraduate:"MBA Global Business", PhD:"PhD Sports Medicine" } },
+    { university:"London South Bank University (LSBU)", discipline:"Engineering",
+      levels:{ Foundation:"Foundation in Civil Engineering", Undergraduate:"BEng Civil Engineering", Postgraduate:"MSc Construction Management", PhD:"PhD Built Environment" } },
+    { university:"Middlesex University London", discipline:"Criminology",
+      levels:{ Foundation:"Foundation in Psychology", Undergraduate:"BSc Psychology", Postgraduate:"MSc Cybercrime Investigation", PhD:"PhD Cognitive Psychology" } },
+    { university:"University of Greenwich", discipline:"Computing",
+      levels:{ Foundation:"International Foundation Year", Undergraduate:"BSc Computing", Postgraduate:"MSc Data Science", PhD:"PhD Cyber Security" } },
+    { university:"University of Roehampton", discipline:"Humanities",
+      levels:{ Foundation:"Foundation in Business Management", Undergraduate:"BSc International Business", Postgraduate:"MSc Clinical Nutrition", PhD:"PhD Social Anthropology" } },
+    { university:"Kingston University London", discipline:"Aerospace",
+      levels:{ Foundation:"Foundation in Aerospace Eng", Undergraduate:"BEng Aerospace Engineering", Postgraduate:"MSc Pharmaceutical Science", PhD:"PhD Biomedical Sciences" } },
+    { university:"London Metropolitan University", discipline:"Social Science",
+      levels:{ Foundation:"Foundation in Social Sciences", Undergraduate:"BSc Criminology", Postgraduate:"MSc Cyber Security", PhD:"PhD Political Science" } },
+    { university:"SOAS University of London", discipline:"Global Studies",
+      levels:{ Foundation:"Foundation in Social Sciences", Undergraduate:"BA International Relations", Postgraduate:"MSc Global Corporations & Policy", PhD:"PhD Development Studies" } },
+    { university:"Birkbeck University of London", discipline:"Evening Study",
+      levels:{ Foundation:"Foundation in Higher Education", Undergraduate:"BSc Data Science", Postgraduate:"MSc Organizational Psychology", PhD:"PhD Applied Linguistics" } },
+    { university:"Royal Holloway (Uni of London)", discipline:"InfoSec & Arts",
+      levels:{ Foundation:"International Foundation Programme", Undergraduate:"BSc Computer Science", Postgraduate:"MSc Information Security", PhD:"PhD Drama & Theatre" } }
+  ];
+  function matchCourses(filters){
+    // this dataset only covers London, UK institutions — filters for other
+    // countries/locations simply won't match anything here, by design
+    if(filters.country.length && filters.country.indexOf("United Kingdom") === -1) return [];
+    if(filters.location.length && filters.location.indexOf("London") === -1) return [];
+    var levelKeys = filters.level.length ? filters.level : ["Foundation","Undergraduate","Postgraduate","PhD"];
+    var results = [];
+    courseDataset.forEach(function(row){
+      if(filters.university.length && filters.university.indexOf(row.university) === -1) return;
+      if(filters.subject.length){
+        var hay = (row.discipline + " " + Object.values(row.levels).join(" ")).toLowerCase();
+        var subjectMatch = filters.subject.some(function(s){ return hay.indexOf(s.toLowerCase()) > -1; });
+        if(!subjectMatch) return;
+      }
+      levelKeys.forEach(function(lvl){
+        if(row.levels[lvl]) results.push({ university: row.university, discipline: row.discipline, level: lvl, course: row.levels[lvl] });
+      });
+    });
+    return results;
+  }
+  function renderMatches(results){
+    csResultsEl.innerHTML = '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">' +
+      results.map(function(r){
+        return '<div style="border:1px solid var(--line); border-radius:8px; padding:10px 12px;">'+
+          '<div style="font-weight:700; color:var(--maroon-dark); font-size:13px;">'+esc(r.university)+'</div>'+
+          '<div style="font-size:13px; margin-top:2px;">'+esc(r.course)+'</div>'+
+          '<div style="font-size:11.5px; color:var(--ink-soft); margin-top:2px;">'+esc(r.level)+' · '+esc(r.discipline)+'</div>'+
+        '</div>';
+      }).join('') + '</div>';
+  }
+
   function resetCsResults(){
     csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">🔍📄</div>'+
       '<p>Please apply the filters to obtain the desired results in the course search feature</p></div>';
   }
-  function renderNoMatch(){
-    csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">📭</div>'+
-      '<p>No matching courses were found for the selected filters. Connect this search to a live course catalogue to see real results here.</p></div>';
-  }
   function renderCsResultsState(){
-    if(state.courseSearch.searched) renderNoMatch();
-    else resetCsResults();
+    if(!state.courseSearch.searched){ resetCsResults(); return; }
+    var filters = {};
+    Object.keys(csFilterLabels).forEach(function(k){ filters[k] = state.courseSearch[k] || []; });
+    var results = matchCourses(filters);
+    if(results.length) renderMatches(results);
+    else csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">📭</div>'+
+      '<p>No matching courses were found for the selected filters in our current London course list. You can still add your own choices below.</p></div>';
   }
+
   var csPrioritiesEl = document.getElementById("csPriorities");
   function renderPriorityFields(){
     var mp = state.courseSearch.manualPriorities || [];

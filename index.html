@@ -1611,6 +1611,8 @@
       levels:{ Foundation:"Integrated Foundation in Media", Undergraduate:"BA Media & Communications", Postgraduate:"MA Digital Media", PhD:"PhD Creative Writing" } },
     { university:"University of Westminster", discipline:"Architecture",
       levels:{ Foundation:"Foundation in Architecture", Undergraduate:"BA Architecture", Postgraduate:"MA Film and Television", PhD:"PhD Computer Science" } },
+    { university:"University of Westminster", discipline:"Creative Writing",
+      levels:{ Undergraduate:"BA (Hons) Creative and Professional Writing" } },
     { university:"University of East London (UEL)", discipline:"Biz & Tech",
       levels:{ Foundation:"Foundation in Cyber Security", Undergraduate:"BSc Cyber Security", Postgraduate:"MBA Global Business", PhD:"PhD Sports Medicine" } },
     { university:"London South Bank University (LSBU)", discipline:"Engineering",
@@ -1674,7 +1676,7 @@
     var results = matchCourses(filters);
     if(results.length) renderMatches(results);
     else csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">📭</div>'+
-      '<p>No matching courses were found for the selected filters in our current London course list. You can still add your own choices below.</p></div>';
+      '<p>We could not find a match for that in our current course list. No problem — just write your own choice in the priority fields below.</p></div>';
   }
 
   var csPrioritiesEl = document.getElementById("csPriorities");

@@ -1019,6 +1019,12 @@
             <p>Please apply the filters to obtain the desired results in the course search feature</p>
           </div>
         </div>
+
+        <div style="text-align:left; max-width:680px; margin:22px auto 0; border-top:1px solid var(--line); padding-top:18px;">
+          <h3 style="font-size:14px; color:var(--maroon-dark); margin-bottom:4px;">Your course priorities</h3>
+          <p style="font-size:12.5px; color:var(--ink-soft); margin:0 0 12px;">Tell us up to 3 courses you're interested in, in order of preference — useful whether or not a live match is found above.</p>
+          <div id="csPriorities"></div>
+        </div>
       </div>
     </section>
 
@@ -1556,6 +1562,7 @@
         document.querySelectorAll(".cs-dropdown input[type=checkbox]").forEach(function(cb){ cb.checked = false; });
         csFilterEls.forEach(updateFilterDot);
         renderCsChips();
+        state.courseSearch.searched = false;
         resetCsResults();
         persist();
       });
@@ -1567,14 +1574,42 @@
     csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">🔍📄</div>'+
       '<p>Please apply the filters to obtain the desired results in the course search feature</p></div>';
   }
-  document.getElementById("csSearchBtn").addEventListener("click", function(){
-    var anyFilters = Object.keys(csFilterLabels).some(function(k){ return (state.courseSearch[k]||[]).length; });
-    if(!anyFilters){
-      resetCsResults();
-      return;
-    }
+  function renderNoMatch(){
     csResultsEl.innerHTML = '<div class="cs-empty"><div class="cs-empty-icon">📭</div>'+
       '<p>No matching courses were found for the selected filters. Connect this search to a live course catalogue to see real results here.</p></div>';
+  }
+  function renderCsResultsState(){
+    if(state.courseSearch.searched) renderNoMatch();
+    else resetCsResults();
+  }
+  var csPrioritiesEl = document.getElementById("csPriorities");
+  function renderPriorityFields(){
+    var mp = state.courseSearch.manualPriorities || [];
+    while(mp.length < 3) mp.push({});
+    state.courseSearch.manualPriorities = mp;
+    csPrioritiesEl.innerHTML = [0,1,2].map(function(i){
+      return '<div style="display:flex; gap:12px; margin-bottom:10px;">'+
+        '<div class="field" style="flex:1;"><label>Priority '+(i+1)+' - University</label>'+
+        '<input type="text" data-p-idx="'+i+'" data-p-field="university" value="'+esc(mp[i].university||"")+'" placeholder="e.g. University of Westminster"></div>'+
+        '<div class="field" style="flex:1;"><label>Priority '+(i+1)+' - Course</label>'+
+        '<input type="text" data-p-idx="'+i+'" data-p-field="course" value="'+esc(mp[i].course||"")+'" placeholder="e.g. BA English"></div>'+
+        '<div class="field" style="flex:1;"><label>Priority '+(i+1)+' - Discipline/Subject</label>'+
+        '<input type="text" data-p-idx="'+i+'" data-p-field="discipline" value="'+esc(mp[i].discipline||"")+'" placeholder="e.g. Humanities"></div>'+
+      '</div>';
+    }).join("");
+    csPrioritiesEl.querySelectorAll("[data-p-idx]").forEach(function(inp){
+      inp.addEventListener("change", function(){
+        var idx = +inp.getAttribute("data-p-idx");
+        var field = inp.getAttribute("data-p-field");
+        state.courseSearch.manualPriorities[idx][field] = inp.value;
+        persist();
+      });
+    });
+  }
+  document.getElementById("csSearchBtn").addEventListener("click", function(){
+    var anyFilters = Object.keys(csFilterLabels).some(function(k){ return (state.courseSearch[k]||[]).length; });
+    state.courseSearch.searched = anyFilters;
+    renderCsResultsState();
     persist();
   });
   document.getElementById("allFiltersBtn").addEventListener("click", function(){
@@ -1591,6 +1626,8 @@
       updateFilterDot(filterEl);
     });
     renderCsChips();
+    renderCsResultsState();
+    renderPriorityFields();
   }
 
   // ---------- tabs navigation ----------

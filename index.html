@@ -1645,7 +1645,10 @@
       if(filters.university.length && filters.university.indexOf(row.university) === -1) return;
       if(filters.subject.length){
         var hay = (row.discipline + " " + Object.values(row.levels).join(" ")).toLowerCase();
-        var subjectMatch = filters.subject.some(function(s){ return hay.indexOf(s.toLowerCase()) > -1; });
+        var subjectMatch = filters.subject.some(function(s){
+          var words = s.toLowerCase().split(/\s+/).filter(function(w){ return w.length > 3 && w !== "and"; });
+          return words.some(function(w){ return hay.indexOf(w) > -1; });
+        });
         if(!subjectMatch) return;
       }
       levelKeys.forEach(function(lvl){
